@@ -152,32 +152,32 @@ app is started from (the repository root).
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `models.vehicle.path` | `models/yolo26m_w8a8_mpk.tar.gz` | Vehicle detector |
+| `models.vehicle.path` | [YOLO26m](models/yolo26m_w8a8_mpk.tar.gz) | Vehicle detector |
 | `models.vehicle.classes` | `car, motorcycle, bus, truck` | COCO classes tracked as vehicles |
-| `models.plate.path` | `models/license_plate_yolo11s_w16a16_mpk.tar.gz` | Plate detector |
+| `models.plate.path` | [YOLO11s plate](models/license_plate_yolo11s_w16a16_mpk.tar.gz) | Plate detector |
 | `models.plate.decode` | `yolov8` | Box decode of the plate detector (`yolov8` for YOLOv8/YOLO11, `yolo26`) |
-| `models.ocr.path` / `dictionary` | `models/plate_ocr_ppocrv4_bf16_mpk.tar.gz` / `models/en_dict.txt` | Plate reader and its characters |
+| `models.ocr.path`<br>`dictionary` | [PP-OCRv4 plate](models/plate_ocr_ppocrv4_bf16_mpk.tar.gz)<br>[`en_dict.txt`](models/en_dict.txt) | Plate reader and its characters |
 | `source.type` | `video_file` | `video_file` or `rtsp` |
-| `source.video_path` | `assets/samples/demo_license_plate_recognition_input.mp4` | Input clip |
+| `source.video_path` | [sample clip](assets/samples/demo_license_plate_recognition_input.mp4) | Input clip |
 | `source.loop` | `false` | Replay the video file when it ends |
-| `source.rtsp.url` / `.codec` / `.tcp` / `.latency_ms` | placeholder / `h264` / `true` / `200` | Live stream settings |
-| `detection.vehicle_score_threshold` / `plate_score_threshold` | `0.35` / `0.35` | Minimum detection confidence |
-| `detection.nms_iou` / `max_detections` | `0.5` / `100` | NMS overlap and detections kept |
+| `source.rtsp.url`<br>`.codec`<br>`.tcp`<br>`.latency_ms` | placeholder<br>`h264`<br>`true`<br>`200` | Live stream settings |
+| `detection.vehicle_score_threshold`<br>`plate_score_threshold` | `0.35`<br>`0.35` | Minimum detection confidence |
+| `detection.nms_iou`<br>`max_detections` | `0.5`<br>`100` | NMS overlap and detections kept |
 | `tracking.*` | see file | Track start/confirm score, IoU and centre-distance matching, missing-frame tolerance |
-| `tracking.max_size_ratio`, `max_predict_frames`, `center_distance_max_missing`, `max_jump` | 1.5, 5, 2, 0.6 | Identity guards: a track never jumps to a vehicle of a different size, a hidden vehicle must reappear where it was, and a track whose box jumps anyway loses its plate and is read again. Together they keep a plate from being carried onto another car |
+| `tracking.max_size_ratio`<br>`max_predict_frames`<br>`center_distance_max_missing`<br>`max_jump` | 1.5<br>5<br>2<br>0.6 | Identity guards: a track never jumps to a vehicle of a different size, a hidden vehicle must reappear where it was, and a track whose box jumps anyway loses its plate and is read again. Together they keep a plate from being carried onto another car |
 | `plates.min_plate_width` | `60` | Plates narrower than this (pixels) are not read |
-| `plates.max_reads_per_frame` / `reread_every` | `6` / `5` | Reading budget per frame, and re-read interval for vehicles with a plate |
-| `plates.min_reads` / `min_agreement` / `min_char_margin` | `3` / `0.6` / `0.34` | When a plate may be shown (see above) |
+| `plates.max_reads_per_frame`<br>`reread_every` | `6`<br>`5` | Reading budget per frame, and re-read interval for vehicles with a plate |
+| `plates.min_reads`<br>`min_agreement`<br>`min_char_margin` | `3`<br>`0.6`<br>`0.34` | When a plate may be shown (see above) |
 | `plates.min_read_conf` | `0.6` | Reads with a lower mean character confidence are ignored |
 | `plates.format` | `uk` | `uk`: in reads that can be a UK `AB12 CDE` plate, fix look-alikes by position (`1`/`I`, `0`/`O`, ...); other reads are kept as read. `any`: no correction |
-| `plates.min_length` / `max_length` | `5` / `10` | Plausible plate length, characters; shorter reads are usually half a plate |
+| `plates.min_length`<br>`max_length` | `5`<br>`10` | Plausible plate length, characters; shorter reads are usually half a plate |
 | `plates.window` | `40` | Newest reads kept per vehicle |
 | `plates.format_weight` | `3.0` | Vote weight of a read that is a whole plate of the expected format |
-| `output.dir` / `save_every` | `output` / `0` | Save every Nth annotated frame as `frame_*.jpg`; `0` = off |
+| `output.dir`<br>`save_every` | `output`<br>`0` | Save every Nth annotated frame as `frame_*.jpg`; `0` = off |
 | `output.show_panel` | `true` | List of plates read, top right |
 | `output.insight.host` | `<insight-host-ip>` | **Must be set** |
 | `output.insight.channel` | `0` | Insight channel |
-| `output.insight.video_port` / `metadata_port` | `9000` / `9100` | UDP port bases (plus channel) |
+| `output.insight.video_port`<br>`metadata_port` | `9000`<br>`9100` | UDP port bases (plus channel) |
 | `output.insight.bitrate_kbps` | `6000` | H.264 bitrate of the output video |
 | `runtime.frames` | `0` | Frame limit; `0` = until the file ends (or forever for RTSP) |
 | `runtime.realtime` | `true` | Play files at their frame rate; `false` runs as fast as possible |
