@@ -1,0 +1,6 @@
+# Runtime dependencies of src/lpr/ on the Modalix DevKit.
+#
+# pyneat (the Neat Library Python API), NumPy and OpenCV come with the DevKit image: do NOT pip-install
+# opencv-python into the pyneat environment. A PyPI OpenCV wheel shadows the system build and changes
+# the app's results (see README, Troubleshooting).
+PyYAML

@@ -1,0 +1,6 @@
+# Host-side tests (tests/python/test_unit.py). No pyneat or hardware needed.
+# On a host there is no system OpenCV, so the headless wheel is fine here (never on the DevKit).
+PyYAML
+numpy
+opencv-python-headless
+pytest

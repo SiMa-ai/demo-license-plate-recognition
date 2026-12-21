@@ -1,0 +1,79 @@
+# Licence-plate recognition demo. Paths are relative to the repository root (run from there).
+models:
+  vehicle:
+    path: models/yolo26m_w8a8_mpk.tar.gz        # COCO YOLO26m, finds the vehicles
+    labels: models/coco_labels.txt
+    classes: [car, motorcycle, bus, truck]
+  plate:
+    path: models/license_plate_yolo11s_w16a16_mpk.tar.gz   # 1-class YOLO11s plate detector (INT8 misses plates)
+    decode: yolov8                               # YOLO11 uses the YOLOv8 head layout
+  ocr:
+    path: models/plate_ocr_ppocrv4_bf16_mpk.tar.gz   # PP-OCRv4 English recognizer, 48x320 CTC
+    dictionary: models/en_dict.txt
+
+source:
+  type: video_file                               # video_file or rtsp
+  video_path: assets/samples/demo_license_plate_recognition_input.mp4
+  loop: false
+  rtsp:
+    url: rtsp://<camera-ip>:554/stream
+    codec: h264                                  # h264 or h265
+    tcp: true
+    latency_ms: 200
+
+detection:
+  vehicle_score_threshold: 0.35
+  plate_score_threshold: 0.35
+  nms_iou: 0.5
+  max_detections: 100
+
+tracking:
+  high_score_threshold: 0.45   # detections above this can start or confirm a track
+  match_iou_threshold: 0.2
+  max_center_distance: 1.5     # in box sizes, for fast vehicles whose boxes stop overlapping
+  max_missing_frames: 20
+  min_confirmed_hits: 3
+  # Identity guards, so a plate is never carried to another vehicle:
+  max_size_ratio: 1.5          # a track only takes a box of similar size (a near car never becomes a far one)
+  max_predict_frames: 5        # a hidden vehicle's box is extrapolated at most this many frames
+  center_distance_max_missing: 2   # match by distance only while just seen; after that boxes must overlap
+  max_jump: 0.6                # box jump (in box diagonals) that clears the track's plate evidence; 0 = off
+
+plates:
+  min_plate_width: 60          # px; smaller plates are tracked but not read
+  format: uk                   # uk: fix look-alikes (1/I, 0/O, ...) in reads that fit LL00LLL; any: as read
+  max_reads_per_frame: 6       # OCR budget: vehicles without a plate yet come first
+  reread_every: 5              # frames between re-reads of a vehicle whose plate is already shown
+  # A plate is shown only when its reads agree (see src/lpr/utils/voting.py):
+  min_reads: 3                 # at least this many reads of the winning length
+  min_agreement: 0.6           # winning reads / all reads, weighted by read confidence
+  min_char_margin: 0.34        # every character must beat its runner-up by this share of the vote (2:1 is not enough)
+  min_read_conf: 0.6           # reads with a lower mean character probability are ignored
+  min_length: 5                # shorter reads are usually half a plate
+  max_length: 10
+  window: 40                   # newest reads kept per vehicle
+  format_weight: 3.0           # a read that fits the plate format counts this many times in the vote
+
+output:
+  dir: output
+  save_every: 0                # save every Nth annotated frame as JPEG; 0 = off
+  show_panel: true             # list of plates read, top right
+  insight:
+    host: <insight-host-ip>
+    channel: 0
+    video_port: 9000
+    metadata_port: 9100
+    bitrate_kbps: 6000
+
+runtime:
+  frames: 0                    # stop after N frames; 0 = whole source
+  realtime: true               # pace a video file at its own frame rate
+  profile: false
+
+testing:
+  e2e:
+    frames: 1112               # Frames of the packaged clip the e2e run processes (all of it).
+    min_plates: 12             # Distinct plates shown (12 measured, all correct).
+    # Plates the e2e run must read, as voted (no spaces). PLOQW653 is the German plate PLÖ QW 653.
+    expected_plates: [KF19XXA, LN54ZNA, EJ13NLU, LJ17XNP, LL59ONH, LM17VWR, AB13ALB, DA59VPP, GU54FUP,
+                      WU16YGC, PLOQW653, GK09VTC]

@@ -1,0 +1,6 @@
+# Binary assets (compiled models, sample clips, images) are committed directly; no Git LFS.
+*.tar.gz binary
+*.mp4    binary
+*.jpg    binary
+*.png    binary
+*.webp   binary
