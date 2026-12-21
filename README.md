@@ -6,7 +6,7 @@ reads agree, so the screen never shows a guess.
 
 [![Output video: London traffic, each vehicle boxed with its id and plate, and the list of plates read on the right](docs/images/demo.webp)](docs/videos/demo_license_plate_recognition_output.mp4)
 
-*Output recorded on the DevKit (excerpt). [Watch the full video](docs/videos/demo_license_plate_recognition_output.mp4).*
+[Watch Full Output Video here](docs/videos/demo_license_plate_recognition_output.mp4)
 
 Three models run on the Modalix MLA: a COCO YOLO26m finds vehicles, a YOLO11s finds number plates, and a
 PP-OCRv4 recognizer reads each plate. Tracking, plate-to-vehicle assignment and the reading vote run on
